@@ -12,4 +12,5 @@ first_picture = images[0].reshape(28, 28)
 print("The answer is:", labels[0])
 
 plt.imshow(first_picture, cmap='gray')
-plt.show()
+plt.savefig("digit.png")
+print("Saved picture to digit.png")
