@@ -30,6 +30,16 @@ class Network:
     
     def loss(self, probs, correct_label):
         return -np.log(probs[correct_label])
+
+    def backward(self, correct_label, probs):
+        one_hot_list = np.zeros(10)
+        one_hot_list[correct_label] = 1
+
+        error = one_hot_list - probs
+
+
+
+
     
         
         
