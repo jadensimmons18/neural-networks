@@ -15,39 +15,48 @@ class Network:
         # List of 10 biases for the output layer
         self.b2 = np.zeros(output_size)
 
-    def forward(self, x):
-        hidden_layer = np.dot(x, self.W1) + self.b1
-        hidden_layer = np.maximum(0, hidden_layer) # For each number in the array keep whichevers bigger 0 or the neurons number (ReLU)
-        output_layer = np.dot(hidden_layer, self.W2) + self.b2
+    def forward(self, X):
+        self.X = X
+        self.hidden_layer = np.dot(self.X, self.W1) + self.b1
+        self.hidden_layer = np.maximum(0, self.hidden_layer) # For each number in the array keep whichevers bigger 0 or the neurons number (ReLU)
+        self.output_layer = np.dot(self.hidden_layer, self.W2) + self.b2
         
-        return self.softmax(output_layer)
+        self.probs = self.softmax(self.output_layer)
+
+        return self.probs
 
     def softmax(self, output_layer):
         exps = np.exp(output_layer)
         probs = exps / np.sum(exps)
 
         return probs
-    
-    def loss(self, probs, correct_label):
-        return -np.log(probs[correct_label])
 
-    def backward(self, correct_label, probs):
+    def loss(self, correct_label):
+        return -np.log(self.probs[correct_label]) # Loss value of only the correct answer
+
+    def backward(self, correct_label):
         one_hot_list = np.zeros(10)
         one_hot_list[correct_label] = 1
 
-        error = one_hot_list - probs
+        error = self.probs - one_hot_list
+
+        # Work out the blame
+        self.dW2 = np.outer(self.hidden_layer, error) # How much to turn each dial (nudge each weight from H -> Out)
+        self.db2 = error
+
+        return error
 
 
-
-
-    
-        
-        
 
 if __name__ == "__main__":
-    network = Network(784, 128, 10)
+    
     train_images, train_labels, test_images, test_labels = load_data()
-    #print(train_images.shape)
-    out = network.forward(train_images[0])
-    print(network.loss(out, train_labels[0]))
+    network = Network(784, 128, 10)
+    probs = network.forward(train_images[0])
+    loss = network.loss(train_labels[0])
+    error = network.backward(train_labels[0])
+    print(f"Output Layer: {probs}")
+    print(f"Loss for {train_labels[0]} = {loss}")
+    print(f"Errors: {error}")
+
 
