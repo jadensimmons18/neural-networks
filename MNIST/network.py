@@ -104,19 +104,21 @@ if __name__ == "__main__":
     train_size = len(train_images)
     test_size = len(test_images)
 
-    total_loss = 0
+    
 
-    for i in range(train_size):
+    for epochs in range(20):
+        total_loss = 0
+        for i in range(train_size):
 
-        probs = network.forward(train_images[i])
-        loss = network.loss(train_labels[i])
-        error = network.backward(train_labels[i])
-        network.update(0.01)
+            probs = network.forward(train_images[i])
+            loss = network.loss(train_labels[i])
+            error = network.backward(train_labels[i])
+            network.update(0.01)
 
-        total_loss += loss
+            total_loss += loss
 
-        if i % 1000 == 0:
-            print(f"Loss {i}: {(total_loss / (i+1))}")
+            if i % 1000 == 0:
+                print(f"Loss {i}: {(total_loss / (i+1))}")
     
     correct = 0
     for i in range(test_size):
