@@ -53,6 +53,17 @@ class Network:
         self.db2 = error
 
         return error
+    
+    def update(self, learning_rate):
+
+        # Adjust all weights on hidden -> output
+        self.W2 = self.W2 - learning_rate * self.dW2
+
+        # Adjust Biases on output
+        self.b2 = self.b2 - learning_rate * self.db2
+
+
+
 
 
 
@@ -60,11 +71,13 @@ if __name__ == "__main__":
     
     train_images, train_labels, test_images, test_labels = load_data()
     network = Network(784, 128, 10)
-    probs = network.forward(train_images[0])
-    loss = network.loss(train_labels[0])
-    error = network.backward(train_labels[0])
-    print(f"Output Layer: {probs}")
-    print(f"Loss for {train_labels[0]} = {loss}")
-    print(f"Errors: {error}")
+    
+    for i in range(20):
+        probs = network.forward(train_images[0])
+        loss = network.loss(train_labels[0])
+        error = network.backward(train_labels[0])
+        network.update(0.1)
+
+        print(f"Loss {i}: {loss}")
 
 
