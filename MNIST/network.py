@@ -5,7 +5,7 @@ from data import load_data
 class Network:
 
     def __init__(self, input_size, hidden_size, output_size):
-        
+
         # list of weights for the first layer w1 (initialized randomly)
         self.W1 = np.random.randn(input_size, hidden_size) * 0.01
         # List of 128 biases for each neuron in the hidden layer(initialized to 0)
@@ -20,7 +20,7 @@ class Network:
         self.hidden_layer = np.dot(self.X, self.W1) + self.b1
         self.hidden_layer = np.maximum(0, self.hidden_layer) # For each number in the array keep whichevers bigger 0 or the neurons number (ReLU)
         self.output_layer = np.dot(self.hidden_layer, self.W2) + self.b2
-        
+
         self.probs = self.softmax(self.output_layer)
 
         return self.probs
@@ -48,19 +48,46 @@ class Network:
 
         error = self.probs - one_hot_list
 
-        # Backpropagation using the shortcut
+        # Finds the gradients of W2
         self.dW2 = np.outer(self.hidden_layer, error) # How much to turn each dial (nudge each weight from H -> Out)
         self.db2 = error
 
+        # Finds the gradient of each neuron in the hidden layer
+        # Multiply each hidden neurons weight by the error of the corresponding output and add them together
+        self.hidden_error = np.dot(self.W2, error)
+
+        # returns false if the neuron value is 0 and true otherwise
+        ReLU_adjustment = self.hidden_layer > 0
+        self.hidden_error = self.hidden_error * ReLU_adjustment
+
+        # Finds gradients of W1
+        self.dW1 = np.outer(self.X, self.hidden_error)
+        self.db1 = self.hidden_error
+
         return error
-    
+
     def update(self, learning_rate):
 
         # Adjust all weights on hidden -> output
         self.W2 = self.W2 - learning_rate * self.dW2
 
-        # Adjust Biases on output
+        # Adjust biases on output
         self.b2 = self.b2 - learning_rate * self.db2
+
+        # Adjust all weights on input -> hidden
+        self.W1 = self.W1 - learning_rate * self.dW1
+
+        # Adjust biases on hidden
+        self.b1 = self.b1 - learning_rate * self.db1
+
+    def answer(self, correct_label):
+        answer = np.argmax(self.probs)
+
+        if answer == correct_label:
+            return True
+        
+
+
 
 
 
@@ -72,12 +99,40 @@ if __name__ == "__main__":
     train_images, train_labels, test_images, test_labels = load_data()
     network = Network(784, 128, 10)
     
-    for i in range(20):
-        probs = network.forward(train_images[0])
-        loss = network.loss(train_labels[0])
-        error = network.backward(train_labels[0])
-        network.update(0.1)
+    train_size = len(train_images)
+    test_size = len(test_images)
 
-        print(f"Loss {i}: {loss}")
+    total_loss = 0
+
+    for i in range(train_size):
+
+        probs = network.forward(train_images[i])
+        loss = network.loss(train_labels[i])
+        error = network.backward(train_labels[i])
+        network.update(0.01)
+
+        total_loss += loss
+
+        if i % 1000 == 0:
+            print(f"Loss {i}: {total_loss / i+1}")
+    
+    correct = 0
+    for i in range(test_size):
+        network.forward(test_images[i])
+        answer = network.answer(test_labels[i])
+
+        if answer == True:
+            print("Correct")
+            correct += 1
+
+        else:
+            print("Wrong")
+
+    print(f"You got {(correct / test_size) * 100}% correct")
+        
+
+
+
+        
 
 
