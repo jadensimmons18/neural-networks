@@ -86,6 +86,8 @@ class Network:
         if answer == correct_label:
             return True
         
+        return False
+        
 
 
 
@@ -114,7 +116,7 @@ if __name__ == "__main__":
         total_loss += loss
 
         if i % 1000 == 0:
-            print(f"Loss {i}: {total_loss / i+1}")
+            print(f"Loss {i}: {(total_loss / (i+1))}")
     
     correct = 0
     for i in range(test_size):
@@ -122,11 +124,7 @@ if __name__ == "__main__":
         answer = network.answer(test_labels[i])
 
         if answer == True:
-            print("Correct")
             correct += 1
-
-        else:
-            print("Wrong")
 
     print(f"You got {(correct / test_size) * 100}% correct")
         
