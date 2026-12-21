@@ -36,11 +36,19 @@ class Network:
 
     def backward(self, correct_label):
         one_hot_list = np.zeros(10)
-        one_hot_list[correct_label] = 1
+        one_hot_list[correct_label] = 1 
+
+        #! (Important) This had me stuck for hours
+        # The error is just a list of slopes for score->loss.
+        # Meaning if I move the score, how much does the loss move.
+        # The hidden layer itself are also slopes but of weight->score.
+        # If I move the weight, how much does the score move?
+        # Therefore multiplying the two results in the gradient.
+        # This is the shortcut for calculating thousands of derivatives
 
         error = self.probs - one_hot_list
 
-        # Work out the blame
+        # Backpropagation using the shortcut
         self.dW2 = np.outer(self.hidden_layer, error) # How much to turn each dial (nudge each weight from H -> Out)
         self.db2 = error
 
