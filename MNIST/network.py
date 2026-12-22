@@ -88,14 +88,6 @@ class Network:
         
         return False
         
-
-
-
-
-
-
-
-
 if __name__ == "__main__":
     
     train_images, train_labels, test_images, test_labels = load_data()
@@ -104,7 +96,7 @@ if __name__ == "__main__":
     train_size = len(train_images)
     test_size = len(test_images)
 
-    
+
 
     for epochs in range(20):
         total_loss = 0
