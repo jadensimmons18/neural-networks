@@ -34,6 +34,18 @@ class Net(nn.Module):
 if __name__ == "__main__":
     train_images, train_labels, test_images, test_labels = tensor_conversion()
     network = Net()
-    network.forward(train_images[0])
+    
+    # This does the same as the update method in the numpy version
+    optimizer = torch.optim.SGD(network.parameters(), lr=0.1) # SGD = the rule that we made (dial - (learning_rate * gradient))
+
+    for i in range(20):
+        output_layer = network.forward(train_images[0])
+        loss_fn = nn.CrossEntropyLoss()
+        loss = loss_fn(output_layer, train_labels[0])
+        optimizer.zero_grad() # Empties all gradients before next backprop
+        loss.backward() # Backpropagation (calculates all gradients)
+        optimizer.step() # Runs the update method (makes each weight and bias take a step)
+        print(loss)
+
 
 
