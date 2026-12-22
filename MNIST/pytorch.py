@@ -2,6 +2,7 @@ import torch
 from data import load_data
 from torch import nn
 
+device = "cuda" if torch.cuda.is_available() else "cpu"
 
 def tensor_conversion():
     train_images, train_labels, test_images, test_labels = load_data()
@@ -33,19 +34,42 @@ class Net(nn.Module):
 
 if __name__ == "__main__":
     train_images, train_labels, test_images, test_labels = tensor_conversion()
-    network = Net()
-    
+
+    # Moves the network and images to the gpu
+    train_images = train_images.to(device)
+    train_labels = train_labels.to(device)
+    test_images = test_images.to(device)
+    test_labels = test_labels.to(device)
+    network = Net().to(device)
+
+    loss_fn = nn.CrossEntropyLoss()
     # This does the same as the update method in the numpy version
     optimizer = torch.optim.SGD(network.parameters(), lr=0.1) # SGD = the rule that we made (dial - (learning_rate * gradient))
 
-    for i in range(20):
-        output_layer = network.forward(train_images[0])
-        loss_fn = nn.CrossEntropyLoss()
-        loss = loss_fn(output_layer, train_labels[0])
-        optimizer.zero_grad() # Empties all gradients before next backprop
-        loss.backward() # Backpropagation (calculates all gradients)
-        optimizer.step() # Runs the update method (makes each weight and bias take a step)
-        print(loss)
+    train_size = len(train_images)
+
+    
+    for epoch in range(20):
+        loss_count = 0
+        for i in range(0, train_size, 64):
+            output_layer = network.forward(train_images[i : i+64]) # train 64 immages at once
+            loss = loss_fn(output_layer, train_labels[i : i+64])
+            optimizer.zero_grad() # Empties all gradients before next backprop
+            loss.backward() # Backpropagation (calculates all gradients)
+            optimizer.step() # Runs the update method (makes each weight and bias take a step)
+            loss_count += loss
+        avg_loss = loss_count / train_size
+        print(f"Loss for epoch {epoch}: {avg_loss}")
+
+
+    with torch.no_grad():
+        scores = network.forward(test_images)
+        answers = torch.argmax(scores, dim=1)
+        correct = (answers == test_labels).sum().item()
+        accuracy = correct / len(test_labels) * 100
+        print(accuracy)
+
+
 
 
 
